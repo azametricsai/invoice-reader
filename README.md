@@ -9,6 +9,16 @@ Work in progress. Planned:
 - checks: lines add up to the subtotal, subtotal plus tax equals the total, the same invoice sent twice, missing fields
 - a small web page to try it on the sample files
 
+## Try it
+
+```
+pip install pdfplumber
+PYTHONPATH=src python -m invoice_reader samples/invoices out/invoices.csv
+```
+
+One row per PDF: file, supplier, invoice number, date, line count, subtotal, tax, total.
+Fields it can't find are left blank, not guessed.
+
 ## Sample invoices
 
 `samples/invoices/` holds made-up invoices from three made-up suppliers, each with its own layout.

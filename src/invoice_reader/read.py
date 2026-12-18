@@ -1,0 +1,103 @@
+"""Pull the header fields and totals out of an invoice PDF.
+
+Suppliers lay invoices out differently, so each field is found with a
+few label patterns instead of fixed positions. Anything not found is
+left as None so the checks can flag it rather than guess.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from pathlib import Path
+
+import pdfplumber
+
+MONEY = r"\$?\s*(-?[\d,]+\.\d{2})"
+
+NUMBER_PATTERNS = [
+    r"Invoice\s*(?:No\.?|Number|#)\s*:?\s*([A-Z0-9][A-Z0-9-]*)",
+]
+DATE_PATTERNS = [
+    r"(?:Invoice\s*)?Date\s*:?\s*(\d{4}-\d{2}-\d{2})",
+    r"(?:Invoice\s*)?Date\s*:?\s*([A-Z][a-z]+ \d{1,2}, \d{4})",
+    r"(?:Invoice\s*)?Date\s*:?\s*(\d{2}/\d{2}/\d{4})",
+]
+DATE_FORMATS = ["%Y-%m-%d", "%B %d, %Y", "%d/%m/%Y"]  # dd/mm: Canadian suppliers
+LINE = re.compile(rf"^(.+?)\s+(\d+)\s+{MONEY}\s+{MONEY}$")
+
+
+@dataclass
+class Invoice:
+    file: str
+    supplier: str | None = None
+    number: str | None = None
+    date: date | None = None
+    subtotal: float | None = None
+    tax: float | None = None
+    total: float | None = None
+    lines: list[tuple[str, int, float, float]] = field(default_factory=list)
+
+    def as_row(self) -> dict:
+        return {
+            "file": self.file,
+            "supplier": self.supplier,
+            "invoice_no": self.number,
+            "date": self.date.isoformat() if self.date else None,
+            "lines": len(self.lines),
+            "subtotal": self.subtotal,
+            "tax": self.tax,
+            "total": self.total,
+        }
+
+
+def _first(patterns: list[str], text: str) -> str | None:
+    for p in patterns:
+        m = re.search(p, text)
+        if m:
+            return m.group(1)
+    return None
+
+
+def _money(label: str, text: str) -> float | None:
+    m = re.search(rf"^{label}\b[^\n$\d]*(?:\d+%\s*)?{MONEY}\s*$", text, re.M)
+    return float(m.group(1).replace(",", "")) if m else None
+
+
+def _parse_date(raw: str | None) -> date | None:
+    if not raw:
+        return None
+    for fmt in DATE_FORMATS:
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def parse_text(text: str, file: str = "") -> Invoice:
+    inv = Invoice(file=file)
+    first_lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    inv.supplier = first_lines[0] if first_lines else None
+    inv.number = _first(NUMBER_PATTERNS, text)
+    inv.date = _parse_date(_first(DATE_PATTERNS, text))
+    inv.subtotal = _money("Subtotal", text)
+    inv.tax = _money(r"(?:HST|GST|PST|Tax)", text)
+    inv.total = _money("Total", text)
+    for ln in first_lines:
+        m = LINE.match(ln)
+        if m:
+            desc, qty, price, amount = m.groups()
+            inv.lines.append((desc, int(qty), float(price.replace(",", "")), float(amount.replace(",", ""))))
+    return inv
+
+
+def read_invoice(path: str | Path) -> Invoice:
+    path = Path(path)
+    with pdfplumber.open(path) as pdf:
+        text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+    return parse_text(text, file=path.name)
+
+
+def read_folder(folder: str | Path) -> list[Invoice]:
+    return [read_invoice(p) for p in sorted(Path(folder).glob("*.pdf"))]
