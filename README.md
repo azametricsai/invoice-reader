@@ -2,6 +2,8 @@
 
 Read supplier invoice PDFs into one clean table, and flag the ones that need a second look.
 
+[![tests](https://github.com/azametricsai/invoice-reader/actions/workflows/tests.yml/badge.svg)](https://github.com/azametricsai/invoice-reader/actions/workflows/tests.yml)
+
 Work in progress. Planned:
 
 - read the invoice number, supplier, date, subtotal, tax and total from each PDF
