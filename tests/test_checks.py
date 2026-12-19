@@ -1,6 +1,7 @@
+from datetime import date
 from pathlib import Path
 
-from invoice_reader import Invoice, check, read_invoice
+from invoice_reader import Invoice, check, check_all, read_folder, read_invoice
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples" / "invoices"
 
@@ -30,5 +31,22 @@ def test_line_maths_and_subtotal():
 def test_rounding_by_a_cent_is_fine():
     inv = Invoice(file="x.pdf", number="1", subtotal=149.40, tax=19.42, total=168.83,
                   lines=[("A", 1, 149.40, 149.40)])
-    inv.date = read_invoice(SAMPLES / "northbay_1041.pdf").date
+    inv.date = date(2026, 11, 3)
     assert check(inv) == []
+
+
+def test_same_number_twice_flags_the_later_file_only():
+    found = check_all(read_folder(SAMPLES))
+    assert found["northbay_1057_copy.pdf"] == ["same invoice number as northbay_1057.pdf"]
+    assert found["northbay_1057.pdf"] == []
+
+
+def test_same_date_and_total_is_only_a_possible_duplicate():
+    a = Invoice(file="a.pdf", supplier="Acme", number="10", date=date(2026, 12, 1), subtotal=10.0, tax=0.0, total=10.0,
+                lines=[("A", 1, 10.0, 10.0)])
+    b = Invoice(file="b.pdf", supplier="ACME ", number="11", date=date(2026, 12, 1), subtotal=10.0, tax=0.0, total=10.0,
+                lines=[("A", 1, 10.0, 10.0)])
+    c = Invoice(file="c.pdf", supplier="Other Ltd", number="10", date=date(2026, 12, 1), subtotal=10.0, tax=0.0, total=10.0,
+                lines=[("A", 1, 10.0, 10.0)])
+    found = check_all([a, b, c])
+    assert found == {"a.pdf": [], "b.pdf": ["possible duplicate of a.pdf (same date and total)"], "c.pdf": []}

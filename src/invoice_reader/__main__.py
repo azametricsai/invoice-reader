@@ -3,7 +3,7 @@ import csv
 import sys
 from pathlib import Path
 
-from .checks import check
+from .checks import check_all
 from .read import read_folder
 
 
@@ -12,9 +12,11 @@ def main(argv: list[str]) -> int:
         print("usage: python -m invoice_reader <folder of PDFs> <output.csv>")
         return 2
     folder, out = Path(argv[0]), Path(argv[1])
+    invoices = read_folder(folder)
+    found = check_all(invoices)
     rows = []
-    for inv in read_folder(folder):
-        reasons = check(inv)
+    for inv in invoices:
+        reasons = found[inv.file]
         rows.append({**inv.as_row(), "status": "needs review" if reasons else "ok", "reasons": "; ".join(reasons)})
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as f:

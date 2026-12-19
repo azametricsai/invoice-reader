@@ -61,3 +61,41 @@ def check(inv: Invoice) -> list[str]:
     for c in CHECKS:
         reasons += c(inv)
     return reasons
+
+
+def _key(name: str | None) -> str:
+    return " ".join((name or "").lower().split())
+
+
+def duplicates(invoices: list[Invoice]) -> dict[str, list[str]]:
+    """Reasons per file for invoices that look like ones already seen.
+
+    The first file (in folder order) counts as the original. A later file with
+    the same supplier and invoice number is a duplicate. A different number
+    with the same supplier, date and total is only a "possible" duplicate,
+    since that can be a genuine repeat order.
+    """
+    seen_no: dict[tuple, str] = {}
+    seen_amount: dict[tuple, str] = {}
+    out: dict[str, list[str]] = {}
+    for inv in invoices:
+        sup = _key(inv.supplier)
+        if inv.number:
+            k = (sup, inv.number.upper())
+            if k in seen_no:
+                out.setdefault(inv.file, []).append(f"same invoice number as {seen_no[k]}")
+                continue
+            seen_no[k] = inv.file
+        if inv.date and inv.total is not None:
+            k = (sup, inv.date, round(inv.total, 2))
+            if k in seen_amount:
+                out.setdefault(inv.file, []).append(f"possible duplicate of {seen_amount[k]} (same date and total)")
+            else:
+                seen_amount[k] = inv.file
+    return out
+
+
+def check_all(invoices: list[Invoice]) -> dict[str, list[str]]:
+    """Every check for every invoice, keyed by file name."""
+    dups = duplicates(invoices)
+    return {inv.file: check(inv) + dups.get(inv.file, []) for inv in invoices}
