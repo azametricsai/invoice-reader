@@ -1,0 +1,114 @@
+:root {
+  --bg: #f7f6f2;
+  --panel: #ffffff;
+  --ink: #1c1d1f;
+  --muted: #5a5d63;
+  --line: #e1dfd8;
+  --accent: #1f5fa8;
+  --ok: #1d6b3a;
+  --ok-bg: #e3f2e7;
+  --warn: #8a4b00;
+  --warn-bg: #fdf0dc;
+  --sel: #eef3fa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141518; --panel: #1c1e22; --ink: #ecebe7; --muted: #a6a9b0; --line: #30333a;
+    --accent: #7cb3f0; --ok: #7fd49b; --ok-bg: #1d3426; --warn: #f2bd6b; --warn-bg: #3a2c16; --sel: #22303f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141518; --panel: #1c1e22; --ink: #ecebe7; --muted: #a6a9b0; --line: #30333a;
+  --accent: #7cb3f0; --ok: #7fd49b; --ok-bg: #1d3426; --warn: #f2bd6b; --warn-bg: #3a2c16; --sel: #22303f;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--accent); }
+code { font-size: .9em; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -40px; background: var(--panel); padding: 6px 10px; z-index: 2; }
+.skip:focus { top: 8px; }
+
+.top { border-bottom: 1px solid var(--line); padding: 24px 0 8px; margin-bottom: 24px; }
+.top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.eyebrow { margin: 0; color: var(--muted); font-size: .85rem; letter-spacing: .02em; }
+h1 { margin: 2px 0 8px; font-size: 1.9rem; letter-spacing: -.01em; }
+h2 { font-size: 1.15rem; margin: 0; }
+.lede { max-width: 62ch; margin: 0 0 8px; }
+.note { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+.tag {
+  display: inline-block; border: 1px solid var(--line); background: var(--panel);
+  border-radius: 999px; padding: 0 8px; font-size: .8rem; color: var(--ink); margin-right: 4px;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+.ghost { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; white-space: nowrap; }
+button:focus-visible, a:focus-visible, .scroll:focus-visible, tr[tabindex]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+section { margin-bottom: 32px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; }
+.stats div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.stats dt { color: var(--muted); font-size: .85rem; }
+.stats dd { margin: 2px 0 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hint { color: var(--muted); font-size: .9rem; margin: 4px 0 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--panel); border: 0; padding: 6px 12px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+tbody tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.inv tbody tr.row { cursor: pointer; }
+.inv tbody tr.row[aria-expanded="true"] { background: var(--sel); }
+@media (hover: hover) { .inv tbody tr.row:hover { background: var(--sel); } }
+.pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: .82rem; font-weight: 600; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.review { background: var(--warn-bg); color: var(--warn); }
+.blank { color: var(--muted); font-style: italic; }
+
+tr.detail > td { white-space: normal; background: var(--sel); padding: 4px 12px 14px; }
+.detail ul.why { margin: 6px 0 10px; padding-left: 20px; color: var(--warn); }
+.detail table { font-size: .88rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.detail .lines { max-width: 560px; }
+.detail .lines td, .detail .lines th { padding: 6px 10px; }
+.detail .lines td:first-child { white-space: normal; }
+.detail p { margin: 8px 0 0; }
+
+.foot { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 16px; padding-bottom: 32px; }
+
+@media (max-width: 720px) {
+  h1 { font-size: 1.6rem; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats dd { font-size: 1.25rem; }
+  .seg button, .ghost { min-height: 44px; }
+
+  /* invoices as stacked cards, so the details fit the screen */
+  .inv, .inv > tbody, .inv > tbody > tr, .inv > tbody > tr > td { display: block; }
+  .inv > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .inv tr.row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .inv tr.row td { border: 0; padding: 0; white-space: normal; }
+  .inv tr.row td:nth-child(1) { font-weight: 600; }
+  .inv tr.row td:nth-child(2) { grid-column: 1; color: var(--muted); font-size: .9rem; }
+  .inv tr.row td:nth-child(3), .inv tr.row td:nth-child(4) { grid-row: 3; color: var(--muted); font-size: .9rem; }
+  .inv tr.row td:nth-child(3) { grid-column: 1; }
+  .inv tr.row td:nth-child(3)::before { content: "Invoice "; }
+  .inv tr.row td:nth-child(4) { grid-column: 2; text-align: right; }
+  .inv tr.row td:nth-child(5) { grid-column: 2; grid-row: 1; }
+  .inv tr.row td:nth-child(6) { grid-column: 2; grid-row: 2; text-align: right; }
+  .inv tr.detail { border-bottom: 1px solid var(--line); }
+  .inv tr.detail > td { border: 0; }
+  .detail .lines { max-width: none; }
+}

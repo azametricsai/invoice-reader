@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>invoice-reader · Azametrics AI</title>
+<meta name="description" content="Supplier invoice PDFs read into one table, with checks on totals, tax, duplicates and missing fields. Demo on sample invoices.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+<script>
+  try { var t = localStorage.getItem("ir-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the results</a>
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <p class="eyebrow">Azametrics AI · project</p>
+      <h1>invoice-reader</h1>
+    </div>
+    <button id="theme" class="ghost" type="button">Dark theme</button>
+  </div>
+  <div class="wrap">
+    <p class="lede">Seven supplier invoices in three different layouts, read into one table. Each one is checked:
+      line maths, subtotal + tax = total, duplicates and missing fields. Anything off is held back from payment with a plain reason.</p>
+    <p class="note"><span class="tag">Sample data</span> The suppliers, customer and amounts are made up; the PDFs come from <code>scripts/make_samples.py</code>.</p>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section aria-labelledby="h-batch">
+    <h2 id="h-batch" class="sr">Batch summary</h2>
+    <dl class="stats" id="stats"></dl>
+  </section>
+
+  <section aria-labelledby="h-inv">
+    <div class="bar">
+      <h2 id="h-inv">Invoices</h2>
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-show="all" aria-pressed="true">All</button>
+        <button type="button" data-show="review" aria-pressed="false">Needs review</button>
+        <button type="button" data-show="ok" aria-pressed="false">OK</button>
+      </div>
+    </div>
+    <p class="hint">Select an invoice to see its lines and why it was flagged.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Invoice table">
+      <table class="inv">
+        <thead><tr>
+          <th scope="col">File</th><th scope="col">Supplier</th><th scope="col">Invoice</th>
+          <th scope="col">Date</th><th scope="col" class="num">Total</th><th scope="col">Status</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="status" class="sr" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="h-sup">
+    <h2 id="h-sup">By supplier</h2>
+    <p class="hint">Flagged invoices stay out of "ok to pay" until someone clears them.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Supplier totals">
+      <table>
+        <thead><tr>
+          <th scope="col">Supplier</th><th scope="col" class="num">Invoices</th><th scope="col" class="num">Ok to pay</th>
+          <th scope="col" class="num">On hold</th><th scope="col" class="num">Tax (ok)</th>
+        </tr></thead>
+        <tbody id="suppliers"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Source and how to run it on your own folder: <a href="https://github.com/azametricsai/invoice-reader">github.com/azametricsai/invoice-reader</a>.
+    Built by <a href="https://azametricsai.com">Azametrics AI</a>, Mississauga, Ontario.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
