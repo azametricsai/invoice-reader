@@ -1,10 +1,20 @@
-"""python -m invoice_reader samples/invoices out/invoices.csv"""
+"""python -m invoice_reader samples/invoices out/invoices.csv
+
+Also writes <output>_by_supplier.csv next to it."""
 import csv
 import sys
 from pathlib import Path
 
 from .checks import check_all
 from .read import read_folder
+from .summary import by_supplier
+
+
+def _write(path: Path, rows: list[dict]) -> None:
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["file"])
+        w.writeheader()
+        w.writerows(rows)
 
 
 def main(argv: list[str]) -> int:
@@ -19,12 +29,12 @@ def main(argv: list[str]) -> int:
         reasons = found[inv.file]
         rows.append({**inv.as_row(), "status": "needs review" if reasons else "ok", "reasons": "; ".join(reasons)})
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["file"])
-        w.writeheader()
-        w.writerows(rows)
+    _write(out, rows)
+    summary_path = out.with_name(out.stem + "_by_supplier.csv")
+    _write(summary_path, by_supplier(invoices, found))
     flagged = sum(r["status"] != "ok" for r in rows)
     print(f"{len(rows)} invoices -> {out} ({flagged} need review)")
+    print(f"supplier totals -> {summary_path}")
     return 0
 
 
