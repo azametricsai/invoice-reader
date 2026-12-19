@@ -4,6 +4,8 @@ Read supplier invoice PDFs into one clean table, and flag the ones that need a s
 
 [![tests](https://github.com/azametricsai/invoice-reader/actions/workflows/tests.yml/badge.svg)](https://github.com/azametricsai/invoice-reader/actions/workflows/tests.yml)
 
+**[See it on the sample invoices →](https://azametricsai.github.io/invoice-reader/)**
+
 Work in progress. Done so far:
 
 - reads the invoice number, supplier, date, line items, subtotal, tax and total from each PDF, whatever the layout
@@ -14,7 +16,10 @@ Work in progress. Done so far:
   - the same supplier and invoice number seen twice, or the same date and total under a new number ("possible duplicate")
   - missing invoice number, date, totals or line items
 
-Still to come: a small web page to try it on the sample files or your own PDF.
+- a demo page with the results for the sample batch: filter to the invoices that need review, open one to see
+  its lines, the reasons and the PDF itself, and the totals per supplier
+
+Still to come: reading your own PDF right in that page.
 
 ## Try it
 
@@ -50,6 +55,12 @@ The other four pass. `out/invoices_by_supplier.csv` keeps flagged invoices out o
 A one-cent difference is accepted, since suppliers round tax differently.
 
 Tests: `pip install -e ".[dev]"` then `pytest`.
+
+## Demo page
+
+`docs/` holds the page. `python scripts/build_site.py` puts it in `_site/` together with the sample PDFs
+and a `report.json` for the batch, then `python -m http.server -d _site` serves it locally. On every push to
+`main` the `pages` workflow does the same build and publishes it to GitHub Pages.
 
 ## Sample invoices
 
