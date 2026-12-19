@@ -1,0 +1,63 @@
+"""Checks that decide whether an invoice can go straight through or needs a person.
+
+Each check returns a short reason when something is off. An invoice with no
+reasons is "ok"; anything else is "needs review" with every reason listed, so
+the person checking it knows where to look first.
+"""
+from __future__ import annotations
+
+from .read import Invoice
+
+CENT = 0.01  # allow for rounding on the supplier's side
+
+REQUIRED = {
+    "number": "invoice number",
+    "date": "date",
+    "subtotal": "subtotal",
+    "tax": "tax",
+    "total": "total",
+}
+
+
+def _money(x: float) -> str:
+    return f"${x:,.2f}"
+
+
+def missing_fields(inv: Invoice) -> list[str]:
+    gone = [label for attr, label in REQUIRED.items() if getattr(inv, attr) is None]
+    if not inv.lines:
+        gone.append("line items")
+    return [f"missing {', '.join(gone)}"] if gone else []
+
+
+def lines_match_subtotal(inv: Invoice) -> list[str]:
+    if not inv.lines or inv.subtotal is None:
+        return []
+    out = []
+    for desc, qty, price, amount in inv.lines:
+        if round(abs(qty * price - amount), 2) > CENT:
+            out.append(f"line '{desc}': {qty} x {_money(price)} is {_money(qty * price)}, invoice says {_money(amount)}")
+    lines_sum = round(sum(a for *_, a in inv.lines), 2)
+    if round(abs(lines_sum - inv.subtotal), 2) > CENT:
+        out.append(f"lines add up to {_money(lines_sum)}, subtotal says {_money(inv.subtotal)}")
+    return out
+
+
+def total_matches(inv: Invoice) -> list[str]:
+    if None in (inv.subtotal, inv.tax, inv.total):
+        return []
+    expected = round(inv.subtotal + inv.tax, 2)
+    if round(abs(expected - inv.total), 2) > CENT:
+        diff = inv.total - expected
+        return [f"subtotal + tax is {_money(expected)}, total says {_money(inv.total)} ({'+' if diff > 0 else '-'}{_money(abs(diff))})"]
+    return []
+
+
+CHECKS = [missing_fields, lines_match_subtotal, total_matches]
+
+
+def check(inv: Invoice) -> list[str]:
+    reasons: list[str] = []
+    for c in CHECKS:
+        reasons += c(inv)
+    return reasons

@@ -3,6 +3,7 @@ import csv
 import sys
 from pathlib import Path
 
+from .checks import check
 from .read import read_folder
 
 
@@ -11,13 +12,17 @@ def main(argv: list[str]) -> int:
         print("usage: python -m invoice_reader <folder of PDFs> <output.csv>")
         return 2
     folder, out = Path(argv[0]), Path(argv[1])
-    rows = [inv.as_row() for inv in read_folder(folder)]
+    rows = []
+    for inv in read_folder(folder):
+        reasons = check(inv)
+        rows.append({**inv.as_row(), "status": "needs review" if reasons else "ok", "reasons": "; ".join(reasons)})
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["file"])
         w.writeheader()
         w.writerows(rows)
-    print(f"{len(rows)} invoices -> {out}")
+    flagged = sum(r["status"] != "ok" for r in rows)
+    print(f"{len(rows)} invoices -> {out} ({flagged} need review)")
     return 0
 
 
