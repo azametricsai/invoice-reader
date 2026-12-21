@@ -7,7 +7,7 @@ from pathlib import Path
 import pdfplumber
 import pytest
 
-from invoice_reader import build_report, parse_text
+from invoice_reader import build_report, parse_text, read_invoice
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "samples" / "invoices"
@@ -45,3 +45,12 @@ def test_same_report_for_the_samples():
 def test_same_report_for_odd_invoices():
     python, browser = both(ODD)
     assert browser == python
+
+
+def test_pdfs_opened_by_the_page_give_the_same_report(tmp_path):
+    broken = tmp_path / "zz_broken.pdf"
+    broken.write_bytes(b"%PDF-1.4 cut off")
+    pdfs = [*sorted(SAMPLES.glob("*.pdf")), broken]
+    run = subprocess.run(["node", str(ROOT / "tests" / "browser_report.mjs"), *map(str, pdfs)],
+                         text=True, check=True, capture_output=True)
+    assert json.loads(run.stdout) == build_report([read_invoice(p) for p in pdfs])
