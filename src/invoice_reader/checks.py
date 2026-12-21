@@ -57,6 +57,8 @@ CHECKS = [missing_fields, lines_match_subtotal, total_matches]
 
 
 def check(inv: Invoice) -> list[str]:
+    if inv.problem:
+        return [inv.problem]
     reasons: list[str] = []
     for c in CHECKS:
         reasons += c(inv)

@@ -13,6 +13,9 @@ from pathlib import Path
 
 import pdfplumber
 
+NO_TEXT = "no text in the PDF, probably a scan"
+NOT_OPENED = "could not open the PDF (damaged or password protected)"
+
 MONEY = r"\$?\s*(-?[\d,]+\.\d{2})"
 
 NUMBER_PATTERNS = [
@@ -37,6 +40,7 @@ class Invoice:
     tax: float | None = None
     total: float | None = None
     lines: list[tuple[str, int, float, float]] = field(default_factory=list)
+    problem: str | None = None  # set when the file itself couldn't be read
 
     def as_row(self) -> dict:
         return {
@@ -78,7 +82,10 @@ def _parse_date(raw: str | None) -> date | None:
 def parse_text(text: str, file: str = "") -> Invoice:
     inv = Invoice(file=file)
     first_lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    inv.supplier = first_lines[0] if first_lines else None
+    if not first_lines:
+        inv.problem = NO_TEXT
+        return inv
+    inv.supplier = first_lines[0]
     inv.number = _first(NUMBER_PATTERNS, text)
     inv.date = _parse_date(_first(DATE_PATTERNS, text))
     inv.subtotal = _money("Subtotal", text)
@@ -94,10 +101,13 @@ def parse_text(text: str, file: str = "") -> Invoice:
 
 def read_invoice(path: str | Path) -> Invoice:
     path = Path(path)
-    with pdfplumber.open(path) as pdf:
-        text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+    try:
+        with pdfplumber.open(path) as pdf:
+            text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+    except Exception:  # one bad file shouldn't stop the folder
+        return Invoice(file=path.name, problem=NOT_OPENED)
     return parse_text(text, file=path.name)
 
 
 def read_folder(folder: str | Path) -> list[Invoice]:
-    return [read_invoice(p) for p in sorted(Path(folder).glob("*.pdf"))]
+    return [read_invoice(p) for p in sorted(Path(folder).iterdir()) if p.suffix.lower() == ".pdf"]

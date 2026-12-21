@@ -15,7 +15,7 @@ Work in progress. Done so far:
   - subtotal plus tax equals the total (to the cent)
   - the same supplier and invoice number seen twice, or the same date and total under a new number ("possible duplicate")
   - missing invoice number, date, totals or line items
-
+  - scans with no text in them, and PDFs that won't open, are listed as such instead of stopping the run
 - a demo page with the results for the sample batch: filter to the invoices that need review, open one to see
   its lines, the reasons and the PDF itself, and the totals per supplier
 

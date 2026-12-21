@@ -1,7 +1,9 @@
 from datetime import date
 from pathlib import Path
 
-from invoice_reader import read_folder, read_invoice
+from reportlab.pdfgen.canvas import Canvas
+
+from invoice_reader import check, read_folder, read_invoice
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples" / "invoices"
 
@@ -39,3 +41,14 @@ def test_missing_date_stays_empty():
     inv = read_invoice(SAMPLES / "mapleridge_A-402.pdf")
     assert inv.date is None
     assert inv.number == "A-402"
+
+
+def test_scan_and_broken_file_are_flagged_not_fatal(tmp_path):
+    page = Canvas(str(tmp_path / "scan.PDF"))
+    page.rect(50, 50, 200, 200, fill=1)  # a page with a picture and no text
+    page.save()
+    (tmp_path / "broken.pdf").write_bytes(b"%PDF-1.4 cut off")
+    broken, scan = read_folder(tmp_path)
+    assert check(scan) == ["no text in the PDF, probably a scan"]
+    assert check(broken) == ["could not open the PDF (damaged or password protected)"]
+    assert scan.total is None and broken.supplier is None
