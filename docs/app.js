@@ -7,6 +7,8 @@
   var report = null;
   var show = "all";
   var open = null;
+  var sample = null;   // the batch that came with the page
+  var links = {};      // file name -> object URL, for PDFs opened by the visitor
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -58,7 +60,7 @@
         el("tbody", {}, body.concat(foot))
       ])]));
     }
-    var a = el("a", { href: "samples/" + encodeURIComponent(inv.file), target: "_blank", rel: "noopener", text: "Open " + inv.file });
+    var a = el("a", { href: links[inv.file] || "samples/" + encodeURIComponent(inv.file), target: "_blank", rel: "noopener", text: "Open " + inv.file });
     td.appendChild(el("p", {}, [a]));
     return el("tr", { cls: "detail", id: "d-" + inv.file }, [td]);
   }
@@ -125,9 +127,99 @@
   });
   label();
 
+  function display(data) {
+    report = data;
+    open = null;
+    stats(); rows(); suppliers();
+  }
+
+  // your own PDFs: read in the page, nothing leaves the browser
+  var busy = false;
+  var say = function (text) { $("own-status").textContent = text; };
+
+  function dropLinks() {
+    Object.keys(links).forEach(function (k) { URL.revokeObjectURL(links[k]); });
+    links = {};
+  }
+
+  // two folders can both hold an invoice.pdf
+  function freeName(name, taken) {
+    var n = 2, out = name;
+    while (taken[out]) out = name.replace(/(\.pdf)?$/i, " (" + n++ + ")$1");
+    taken[out] = true;
+    return out;
+  }
+
+  async function readFiles(list) {
+    if (busy) return;
+    var pdfs = Array.from(list).filter(function (f) { return /\.pdf$/i.test(f.name) || f.type === "application/pdf"; });
+    var skipped = list.length - pdfs.length;
+    if (!pdfs.length) { say(list.length ? "Those files aren't PDFs." : ""); return; }
+    busy = true;
+    $("choose").disabled = true;
+    try {
+      say("Loading the PDF reader…");
+      var mods = await Promise.all([import("./vendor/pdfjs/pdf.min.mjs"), import("./pdf-text.js"), import("./reader.js")]);
+      var pdfjs = mods[0], pdfText = mods[1].pdfText, reader = mods[2];
+      pdfjs.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.mjs";
+      var taken = {}, found = [], urls = {};
+      for (var i = 0; i < pdfs.length; i++) {
+        say("Reading " + (i + 1) + " of " + pdfs.length + "…");
+        var name = freeName(pdfs[i].name, taken);
+        urls[name] = URL.createObjectURL(pdfs[i]);
+        try {
+          found.push(reader.parseText(await pdfText(pdfjs, new Uint8Array(await pdfs[i].arrayBuffer())), name));
+        } catch (e) {
+          found.push(reader.blank(name, reader.NOT_OPENED));
+        }
+      }
+      dropLinks();
+      links = urls;
+      display(reader.buildReport(found));
+      var review = report.counts.needs_review;
+      say("Showing your " + (found.length === 1 ? "invoice" : found.length + " invoices") + ": " +
+        (review ? review + (review === 1 ? " needs" : " need") + " review." : "all checks passed.") +
+        (skipped ? " Skipped " + skipped + (skipped === 1 ? " file that isn't a PDF." : " files that aren't PDFs.") : ""));
+      $("samples").hidden = false;
+    } catch (e) {
+      say("The PDF reader didn't load. Check the connection and try again.");
+    } finally {
+      busy = false;
+      $("choose").disabled = false;
+    }
+  }
+
+  $("choose").addEventListener("click", function () { $("files").click(); });
+  $("files").addEventListener("change", function () {
+    var list = Array.from(this.files);
+    this.value = ""; // so the same file can be picked again
+    readFiles(list);
+  });
+  $("samples").addEventListener("click", function () {
+    if (busy || !sample) return;
+    dropLinks();
+    display(sample);
+    say("Back to the sample invoices.");
+    this.hidden = true;
+    $("choose").focus();
+  });
+  var hasFiles = function (e) { return e.dataTransfer && Array.from(e.dataTransfer.types).indexOf("Files") >= 0; };
+  window.addEventListener("dragover", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    $("own").classList.add("over");
+  });
+  window.addEventListener("dragleave", function (e) { if (!e.relatedTarget) $("own").classList.remove("over"); });
+  window.addEventListener("drop", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    $("own").classList.remove("over");
+    readFiles(Array.from(e.dataTransfer.files));
+  });
+
   fetch("report.json")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (data) { report = data; stats(); rows(); suppliers(); })
+    .then(function (data) { sample = data; if (!report) display(data); })
     .catch(function () {
       $("rows").innerHTML = '<tr><td colspan="6">Could not load report.json. Build the site with <code>python scripts/build_site.py</code>.</td></tr>';
     });

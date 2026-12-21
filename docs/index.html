@@ -29,6 +29,20 @@
 </header>
 
 <main id="main" class="wrap">
+  <section class="own" id="own" aria-labelledby="h-own">
+    <div>
+      <h2 id="h-own">Try it on your own invoices</h2>
+      <p class="hint">Choose PDFs or drop them on the page. They are read here in your browser and never uploaded.
+        Works on PDFs with real text (not scans) and the usual English labels: Invoice No., Date, Subtotal, HST or GST, Total.</p>
+      <p id="own-status" class="own-status" role="status"></p>
+    </div>
+    <div class="own-buttons">
+      <input id="files" type="file" accept="application/pdf,.pdf" multiple class="sr" tabindex="-1" aria-hidden="true">
+      <button id="choose" class="main-button" type="button">Choose PDFs</button>
+      <button id="samples" class="ghost" type="button" hidden>Back to the samples</button>
+    </div>
+  </section>
+
   <section aria-labelledby="h-batch">
     <h2 id="h-batch" class="sr">Batch summary</h2>
     <dl class="stats" id="stats"></dl>

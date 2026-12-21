@@ -58,6 +58,18 @@ section { margin-bottom: 32px; }
 .stats dt { color: var(--muted); font-size: .85rem; }
 .stats dd { margin: 2px 0 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 
+.own {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px 24px;
+  background: var(--panel); border: 1px dashed var(--muted); border-radius: 10px; padding: 14px 16px;
+}
+.own.over { border: 1px solid var(--accent); background: var(--sel); }
+.own .hint { margin-bottom: 0; max-width: 66ch; }
+.own-status { margin: 6px 0 0; }
+.own-status:empty { display: none; }
+.own-buttons { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.main-button { background: var(--accent); color: var(--bg); border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 600; }
+.main-button:disabled { opacity: .6; cursor: default; }
+
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .hint { color: var(--muted); font-size: .9rem; margin: 4px 0 10px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -93,7 +105,8 @@ tr.detail > td { white-space: normal; background: var(--sel); padding: 4px 12px 
   h1 { font-size: 1.6rem; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stats dd { font-size: 1.25rem; }
-  .seg button, .ghost { min-height: 44px; }
+  .seg button, .ghost, .main-button { min-height: 44px; }
+  .own { flex-direction: column; align-items: stretch; }
 
   /* invoices as stacked cards, so the details fit the screen */
   .inv, .inv > tbody, .inv > tbody > tr, .inv > tbody > tr > td { display: block; }
