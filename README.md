@@ -6,9 +6,11 @@ Read supplier invoice PDFs into one clean table, and flag the ones that need a s
 
 **[See it on the sample invoices →](https://azametricsai.github.io/invoice-reader/)**
 
-Work in progress. Done so far:
+![Batch of sample invoices with one flagged invoice open](docs/screenshot.png)
 
-- reads the invoice number, supplier, date, line items, subtotal, tax and total from each PDF, whatever the layout
+What it does:
+
+- reads the invoice number, supplier, date, line items, subtotal, tax and total from PDFs in different layouts
 - one CSV with a row per invoice, plus totals per supplier
 - checks on every invoice, each with a plain reason:
   - each line's quantity × price matches its amount, and the lines add up to the subtotal
@@ -17,9 +19,12 @@ Work in progress. Done so far:
   - missing invoice number, date, totals or line items
   - scans with no text in them, and PDFs that won't open, are listed as such instead of stopping the run
 - a demo page with the results for the sample batch: filter to the invoices that need review, open one to see
-  its lines, the reasons and the PDF itself, and the totals per supplier
+  its lines, the reasons and the PDF itself, download the rows as CSV, and see the totals per supplier
+- **your own PDFs in that page**: choose or drop them and they go through the same reading and checks. They are
+  opened in your browser and never uploaded
 
-Still to come: reading your own PDF right in that page.
+What it doesn't do: scans (there is no OCR, they are flagged as such), and invoices without the usual English labels
+(Invoice No., Date, Subtotal, HST/GST/PST/Tax, Total). Dates like `06/11/2026` are read day first.
 
 ## Try it
 
@@ -54,13 +59,17 @@ The other four pass. `out/invoices_by_supplier.csv` keeps flagged invoices out o
 
 A one-cent difference is accepted, since suppliers round tax differently.
 
-Tests: `pip install -e ".[dev]"` then `pytest`.
+Tests: `pip install -e ".[dev]"` then `pytest`. The few that compare the page with the Python side need Node as well.
 
 ## Demo page
 
 `docs/` holds the page. `python scripts/build_site.py` puts it in `_site/` together with the sample PDFs
 and a `report.json` for the batch, then `python -m http.server -d _site` serves it locally. On every push to
 `main` the `pages` workflow does the same build and publishes it to GitHub Pages.
+
+For your own PDFs the page uses `docs/pdf-text.js` (text through [pdf.js](https://github.com/mozilla/pdf.js), a copy is in
+`docs/vendor/`) and `docs/reader.js`, a JavaScript version of the rules in `src/invoice_reader`. The tests run both
+on the samples and on a handful of awkward invoices and fail if the two reports or CSVs differ, so a rule has to change in both places.
 
 ## Sample invoices
 
