@@ -1,4 +1,6 @@
 """The demo page has its own copy of the rules (docs/reader.js). It has to agree with the Python one."""
+import csv
+import io
 import json
 import shutil
 import subprocess
@@ -6,8 +8,10 @@ from pathlib import Path
 
 import pdfplumber
 import pytest
+from reportlab.pdfgen.canvas import Canvas
 
 from invoice_reader import build_report, parse_text, read_invoice
+from invoice_reader.__main__ import main
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "samples" / "invoices"
@@ -54,3 +58,23 @@ def test_pdfs_opened_by_the_page_give_the_same_report(tmp_path):
     run = subprocess.run(["node", str(ROOT / "tests" / "browser_report.mjs"), *map(str, pdfs)],
                          text=True, check=True, capture_output=True)
     assert json.loads(run.stdout) == build_report([read_invoice(p) for p in pdfs])
+
+
+def test_csv_matches_the_command_line_one(tmp_path):
+    folder = tmp_path / "pdfs"
+    folder.mkdir()
+    for p in SAMPLES.glob("*.pdf"):
+        shutil.copy(p, folder)
+    page = Canvas(str(folder / "sneaky.pdf"))
+    page.drawString(72, 720, '=HYPERLINK("http://example.com","Pay here")')
+    page.save()
+    assert main([str(folder), str(tmp_path / "out.csv")]) == 0
+    run = subprocess.run(["node", str(ROOT / "tests" / "browser_report.mjs"), "--csv", *map(str, sorted(folder.iterdir()))],
+                         text=True, check=True, capture_output=True)
+    ours = list(csv.DictReader((tmp_path / "out.csv").open(newline="")))
+    page_rows = list(csv.DictReader(io.StringIO(run.stdout)))
+    money = ("subtotal", "tax", "total")
+    for r in ours + page_rows:
+        r.update({k: float(r[k]) if r[k] else None for k in money})  # 603.0 and 603 are the same amount
+    assert page_rows == ours
+    assert ours[-1]["supplier"].startswith("'=HYPERLINK")

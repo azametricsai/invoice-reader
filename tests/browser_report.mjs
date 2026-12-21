@@ -1,11 +1,13 @@
 // What the demo page would show, without a browser.
 //   node tests/browser_report.mjs < texts.json     [{file, text}] on stdin
 //   node tests/browser_report.mjs a.pdf b.pdf      reads the PDFs with the page's own pdf.js
+//   add --csv for the file behind "Download CSV"
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { NOT_OPENED, blank, buildReport, parseText } from "../docs/reader.js";
+import { NOT_OPENED, blank, buildReport, parseText, toCsv } from "../docs/reader.js";
 
-const paths = process.argv.slice(2);
+const csv = process.argv.includes("--csv");
+const paths = process.argv.slice(2).filter((a) => a !== "--csv");
 const invoices = [];
 if (paths.length) {
   // pdf.js expects a few drawing classes when it loads; only text is read here, so empty ones do
@@ -24,4 +26,5 @@ if (paths.length) {
 } else {
   for (const f of JSON.parse(readFileSync(0, "utf8"))) invoices.push(parseText(f.text, f.file));
 }
-process.stdout.write(JSON.stringify(buildReport(invoices)));
+const report = buildReport(invoices);
+process.stdout.write(csv ? toCsv(report.invoices) : JSON.stringify(report));

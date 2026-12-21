@@ -71,6 +71,8 @@ section { margin-bottom: 32px; }
 .main-button:disabled { opacity: .6; cursor: default; }
 
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.ghost:disabled { opacity: .5; cursor: default; }
 .hint { color: var(--muted); font-size: .9rem; margin: 4px 0 10px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { background: var(--panel); border: 0; padding: 6px 12px; }

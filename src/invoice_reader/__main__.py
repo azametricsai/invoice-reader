@@ -10,11 +10,16 @@ from .read import read_folder
 from .summary import by_supplier
 
 
+def _plain(v):
+    """Text comes from whoever sent the PDF, so don't let a spreadsheet run it as a formula."""
+    return "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@") else v
+
+
 def _write(path: Path, rows: list[dict]) -> None:
     with path.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["file"])
         w.writeheader()
-        w.writerows(rows)
+        w.writerows({k: _plain(v) for k, v in r.items()} for r in rows)
 
 
 def main(argv: list[str]) -> int:

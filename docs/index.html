@@ -51,13 +51,16 @@
   <section aria-labelledby="h-inv">
     <div class="bar">
       <h2 id="h-inv">Invoices</h2>
-      <div class="seg" role="group" aria-label="Show">
-        <button type="button" data-show="all" aria-pressed="true">All</button>
-        <button type="button" data-show="review" aria-pressed="false">Needs review</button>
-        <button type="button" data-show="ok" aria-pressed="false">OK</button>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" data-show="all" aria-pressed="true">All</button>
+          <button type="button" data-show="review" aria-pressed="false">Needs review</button>
+          <button type="button" data-show="ok" aria-pressed="false">OK</button>
+        </div>
+        <button id="csv" class="ghost" type="button" disabled>Download CSV</button>
       </div>
     </div>
-    <p class="hint">Select an invoice to see its lines and why it was flagged.</p>
+    <p class="hint">Select an invoice to see its lines and why it was flagged. The CSV has the rows shown.</p>
     <div class="scroll" tabindex="0" role="region" aria-label="Invoice table">
       <table class="inv">
         <thead><tr>

@@ -65,12 +65,18 @@
     return el("tr", { cls: "detail", id: "d-" + inv.file }, [td]);
   }
 
+  function shown() {
+    return report.invoices.filter(function (r) {
+      return show === "all" || (show === "ok" ? r.status === "ok" : r.status !== "ok");
+    });
+  }
+
   function rows() {
     var tb = $("rows");
     tb.textContent = "";
-    var list = report.invoices.filter(function (r) {
-      return show === "all" || (show === "ok" ? r.status === "ok" : r.status !== "ok");
-    });
+    var list = shown();
+    $("csv").disabled = !list.length;
+    if (!list.length) tb.appendChild(el("tr", {}, [el("td", { colspan: "6", text: "No invoices here." })]));
     list.forEach(function (inv) {
       var isOpen = open === inv.file;
       var tr = el("tr", { cls: "row", tabindex: "0", "aria-expanded": String(isOpen), "aria-controls": "d-" + inv.file }, [
@@ -110,6 +116,19 @@
       document.querySelectorAll(".seg button").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
       rows();
     });
+  });
+
+  $("csv").addEventListener("click", async function () {
+    var name = { all: "invoices.csv", review: "invoices_to_review.csv", ok: "invoices_ok.csv" }[show];
+    var list = shown();
+    var reader = await import("./reader.js");
+    // the BOM tells Excel it's UTF-8
+    var url = URL.createObjectURL(new Blob(["\ufeff" + reader.toCsv(list)], { type: "text/csv;charset=utf-8" }));
+    var a = el("a", { href: url, download: name });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   });
 
   // theme: follows the device until the button is used, then remembers

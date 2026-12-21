@@ -138,3 +138,19 @@ export function buildReport(invoices) {
     suppliers: bySupplier(rows),
   };
 }
+
+const COLUMNS = ["file", "supplier", "invoice_no", "date", "lines", "subtotal", "tax", "total", "status", "reasons"];
+
+// text comes from whoever sent the PDF, so don't let a spreadsheet run it as a formula
+const plain = (s) => (/^[=+\-@]/.test(s) ? "'" + s : s);
+
+/** The rows as CSV, same columns as the command line tool writes. */
+export function toCsv(rows) {
+  const cell = (v) => {
+    if (v == null) return "";
+    if (typeof v === "number") return String(v);
+    const s = plain(Array.isArray(v) ? v.join("; ") : v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [COLUMNS, ...rows.map((r) => COLUMNS.map((c) => r[c]))].map((r) => r.map(cell).join(",") + "\r\n").join("");
+}
