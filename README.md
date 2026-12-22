@@ -41,7 +41,7 @@ One row per PDF: file, supplier, invoice number, date, line count, subtotal, tax
 On the sample folder:
 
 ```
-7 invoices -> out/invoices.csv (3 need review)
+9 invoices -> out/invoices.csv (4 need review)
 supplier totals -> out/invoices_by_supplier.csv
 ```
 
@@ -50,14 +50,16 @@ supplier totals -> out/invoices_by_supplier.csv
 | lakeshore_2230.pdf | needs review | subtotal + tax is $723.20, total says $735.20 (+$12.00) |
 | mapleridge_A-402.pdf | needs review | missing date |
 | northbay_1057_copy.pdf | needs review | same invoice number as northbay_1057.pdf |
+| westend_W-124.pdf | needs review | line 'Labour, hours': 2.5 x $92.00 is $230.00, invoice says $245.00 |
 
-The other four pass. `out/invoices_by_supplier.csv` keeps flagged invoices out of the amount to pay:
+The other five pass. `out/invoices_by_supplier.csv` keeps flagged invoices out of the amount to pay:
 
 | supplier | invoices | ok to pay | on hold |
 |---|---:|---:|---:|
 | Lakeshore Cleaning Services | 2 | $830.55 | $735.20 |
 | Maple Ridge Produce | 2 | $172.00 | $73.00 |
 | Northbay Paper Co. | 3 | $850.21 | $168.82 |
+| Westend Espresso Service | 2 | $262.16 | $394.09 |
 
 A one-cent difference is accepted, since suppliers round tax differently.
 
@@ -75,7 +77,7 @@ on the samples and on a handful of awkward invoices and fail if the two reports 
 
 ## Sample invoices
 
-`samples/invoices/` holds made-up invoices from three made-up suppliers, each with its own layout.
+`samples/invoices/` holds made-up invoices from four made-up suppliers, each with its own layout.
 Rebuild them with:
 
 ```

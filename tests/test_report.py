@@ -8,7 +8,7 @@ SAMPLES = Path(__file__).resolve().parents[1] / "samples" / "invoices"
 
 def test_report_counts_and_flags():
     report = build_report(read_folder(SAMPLES))
-    assert report["counts"] == {"invoices": 7, "ok": 4, "needs_review": 3}
+    assert report["counts"] == {"invoices": 9, "ok": 5, "needs_review": 4}
     by_file = {r["file"]: r for r in report["invoices"]}
     assert by_file["mapleridge_A-402.pdf"]["reasons"] == ["missing date"]
     assert by_file["northbay_1041.pdf"]["status"] == "ok"

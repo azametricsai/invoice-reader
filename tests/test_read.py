@@ -9,7 +9,7 @@ SAMPLES = Path(__file__).resolve().parents[1] / "samples" / "invoices"
 
 
 def test_reads_every_sample():
-    assert len(read_folder(SAMPLES)) == 7
+    assert len(read_folder(SAMPLES)) == 9
 
 
 def test_label_layout():
@@ -82,3 +82,10 @@ def test_hours_and_part_quantities():
                      "Cable 3 1.25 3.75\nDelivery 0.75 40.00 35.00\nSubtotal 158.75\nHST 20.64\nTotal 179.39")
     assert [q for _, q, *_ in inv.lines] == [2.5, 3, 0.75]
     assert check(inv) == ["line 'Delivery': 0.75 x $40.00 is $30.00, invoice says $35.00"]
+
+
+def test_amount_due_layout_with_hours():
+    inv = read_invoice(SAMPLES / "westend_W-124.pdf")
+    assert (inv.number, inv.date) == ("W-124", date(2026, 12, 4))
+    assert (inv.subtotal, inv.tax, inv.total) == (348.75, 45.34, 394.09)
+    assert inv.lines[1][1:] == (2.5, 92.0, 245.0)

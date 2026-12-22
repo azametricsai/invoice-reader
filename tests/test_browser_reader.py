@@ -50,7 +50,7 @@ def test_same_report_for_the_samples():
         with pdfplumber.open(p) as pdf:
             texts[p.name] = "\n".join(page.extract_text() for page in pdf.pages)
     python, browser = both(texts)
-    assert python["counts"]["needs_review"] == 3
+    assert python["counts"]["needs_review"] == 4
     assert browser == python
 
 
@@ -85,4 +85,5 @@ def test_csv_matches_the_command_line_one(tmp_path):
     for r in ours + page_rows:
         r.update({k: float(r[k]) if r[k] else None for k in money})  # 603.0 and 603 are the same amount
     assert page_rows == ours
-    assert ours[-1]["supplier"].startswith("'=HYPERLINK")
+    sneaky = next(r for r in ours if r["file"] == "sneaky.pdf")
+    assert sneaky["supplier"].startswith("'=HYPERLINK")
