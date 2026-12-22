@@ -26,7 +26,7 @@ What it does:
 What it doesn't do: scans (there is no OCR, they are flagged as such), and invoices without the usual English labels
 (Invoice No., Date, Subtotal or Sub-total, HST/GST/PST/QST/Tax, Total or Amount due). Dates like `06/11/2026`
 are read day first; `Nov 3, 2026` and `November 3, 2026` both work. When GST and PST (or QST) are on separate lines,
-the tax is the two added together.
+the tax is the two added together. Quantities can have decimals (2.5 hours, 0.75 kg).
 
 ## Try it
 

@@ -31,6 +31,8 @@ ODD = {
                      "GST 5% 2.00\nPST 7% 2.80\nQST 9.975% 0.01\nTotal $44.80",
     "short_month.pdf": "Hill & Co\nInvoice # 56\nDate: Dec. 14, 2026\nTape 2 3.50 7.00\nSubtotal 7.00\nTax 0.91\nTotal 7.91",
     "odd_month.pdf": "Hill & Co\nInvoice # 57\nDate: Sept 3, 2026\nSubtotal 7.00\nTax 0.91\nTotal 7.91",
+    "hours.pdf": "Westend Repairs\nInvoice # W-31\nDate: 2026-12-09\nLabour 2.5 48.00 120.00\nCable 3 1.25 3.75\n"
+                 "Delivery 0.75 40.00 35.00\nSubtotal 158.75\nHST 20.64\nTotal 179.39",
     "credit.pdf": "Beta Inc\nInvoice # C-1\nDate: Smarch 3, 2026\nSubtotal -40.00\nTax -5.20\nTotal -45.00",
 }
 

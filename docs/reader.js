@@ -16,7 +16,7 @@ const SUBTOTAL = "Sub[- ]?total";
 const TOTAL = "Total(?!\\s+(?:tax|HST|GST|PST|QST))";
 const TAX = "(?:HST|GST|PST|QST|Tax)";
 const TOTAL_DUE = "(?:Amount|Balance)\\s+due";
-const LINE = new RegExp(`^(.+?)\\s+(\\d+)\\s+${MONEY}\\s+${MONEY}$`);
+const LINE = new RegExp(`^(.+?)\\s+(\\d+(?:\\.\\d+)?)\\s+${MONEY}\\s+${MONEY}$`);
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
   "september", "october", "november", "december"];
 

@@ -32,7 +32,7 @@ SUBTOTAL = r"Sub[- ]?total"
 TOTAL = r"Total(?!\s+(?:tax|HST|GST|PST|QST))"
 TAX = r"(?:HST|GST|PST|QST|Tax)"
 TOTAL_DUE = r"(?:Amount|Balance)\s+due"
-LINE = re.compile(rf"^(.+?)\s+(\d+)\s+{MONEY}\s+{MONEY}$")
+LINE = re.compile(rf"^(.+?)\s+(\d+(?:\.\d+)?)\s+{MONEY}\s+{MONEY}$")  # qty can be 2.5 (hours, kg)
 
 
 @dataclass
@@ -44,7 +44,7 @@ class Invoice:
     subtotal: float | None = None
     tax: float | None = None
     total: float | None = None
-    lines: list[tuple[str, int, float, float]] = field(default_factory=list)
+    lines: list[tuple[str, int | float, float, float]] = field(default_factory=list)
     problem: str | None = None  # set when the file itself couldn't be read
 
     def as_row(self) -> dict:
@@ -79,6 +79,11 @@ def _tax(text: str) -> float | None:
     return round(sum(float(t.replace(",", "")) for t in found), 2) if found else None
 
 
+def _qty(raw: str) -> int | float:
+    q = float(raw)
+    return int(q) if q.is_integer() else q
+
+
 def _parse_date(raw: str | None) -> date | None:
     if not raw:
         return None
@@ -108,7 +113,7 @@ def parse_text(text: str, file: str = "") -> Invoice:
         m = LINE.match(ln)
         if m:
             desc, qty, price, amount = m.groups()
-            inv.lines.append((desc, int(qty), float(price.replace(",", "")), float(amount.replace(",", ""))))
+            inv.lines.append((desc, _qty(qty), float(price.replace(",", "")), float(amount.replace(",", ""))))
     return inv
 
 

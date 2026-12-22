@@ -75,3 +75,10 @@ def test_short_month_names():
     assert parse_text("X\nDate: Nov 3, 2026").date == date(2026, 11, 3)
     assert parse_text("X\nInvoice Date: Dec. 14, 2026").date == date(2026, 12, 14)
     assert parse_text("X\nDate: Sept 3, 2026").date is None  # not a form we know: left empty
+
+
+def test_hours_and_part_quantities():
+    inv = parse_text("Westend Repairs\nInvoice # W-31\nDate: 2026-12-09\nLabour 2.5 48.00 120.00\n"
+                     "Cable 3 1.25 3.75\nDelivery 0.75 40.00 35.00\nSubtotal 158.75\nHST 20.64\nTotal 179.39")
+    assert [q for _, q, *_ in inv.lines] == [2.5, 3, 0.75]
+    assert check(inv) == ["line 'Delivery': 0.75 x $40.00 is $30.00, invoice says $35.00"]
