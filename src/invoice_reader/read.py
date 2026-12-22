@@ -23,10 +23,10 @@ NUMBER_PATTERNS = [
 ]
 DATE_PATTERNS = [
     r"(?:Invoice\s*)?Date\s*:?\s*(\d{4}-\d{2}-\d{2})",
-    r"(?:Invoice\s*)?Date\s*:?\s*([A-Z][a-z]+ \d{1,2}, \d{4})",
+    r"(?:Invoice\s*)?Date\s*:?\s*([A-Z][a-z]+\.? \d{1,2}, \d{4})",
     r"(?:Invoice\s*)?Date\s*:?\s*(\d{2}/\d{2}/\d{4})",
 ]
-DATE_FORMATS = ["%Y-%m-%d", "%B %d, %Y", "%d/%m/%Y"]  # dd/mm: Canadian suppliers
+DATE_FORMATS = ["%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%d/%m/%Y"]  # dd/mm: Canadian suppliers
 # "Total" alone, but not "Total tax" / "Total HST" lines
 SUBTOTAL = r"Sub[- ]?total"
 TOTAL = r"Total(?!\s+(?:tax|HST|GST|PST|QST))"
@@ -82,6 +82,7 @@ def _tax(text: str) -> float | None:
 def _parse_date(raw: str | None) -> date | None:
     if not raw:
         return None
+    raw = raw.replace(".", "")  # "Nov. 3, 2026"
     for fmt in DATE_FORMATS:
         try:
             return datetime.strptime(raw, fmt).date()

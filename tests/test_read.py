@@ -69,3 +69,9 @@ def test_gst_and_pst_lines_are_added_together():
     assert check(inv) == []
     inv = parse_text("Fleuve Ltee\nSubtotal 100.00\nGST 5% 5.00\nQST 9.975% 9.98\nTotal 114.98")
     assert inv.tax == 14.98
+
+
+def test_short_month_names():
+    assert parse_text("X\nDate: Nov 3, 2026").date == date(2026, 11, 3)
+    assert parse_text("X\nInvoice Date: Dec. 14, 2026").date == date(2026, 12, 14)
+    assert parse_text("X\nDate: Sept 3, 2026").date is None  # not a form we know: left empty

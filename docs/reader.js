@@ -8,7 +8,7 @@ const MONEY = "\\$?\\s*(-?[\\d,]+\\.\\d{2})";
 const NUMBER = /Invoice\s*(?:No\.?|Number|#)\s*:?\s*([A-Z0-9][A-Z0-9-]*)/;
 const DATES = [
   /(?:Invoice\s*)?Date\s*:?\s*(\d{4}-\d{2}-\d{2})/,
-  /(?:Invoice\s*)?Date\s*:?\s*([A-Z][a-z]+ \d{1,2}, \d{4})/,
+  /(?:Invoice\s*)?Date\s*:?\s*([A-Z][a-z]+\.? \d{1,2}, \d{4})/,
   /(?:Invoice\s*)?Date\s*:?\s*(\d{2}\/\d{2}\/\d{4})/,
 ];
 // "Total" alone, but not "Total tax" / "Total HST" lines
@@ -25,11 +25,17 @@ const cents = (n) => Number(n.toFixed(2));
 const off = (a, b) => cents(Math.abs(a - b)) > 0.01; // a cent of rounding is fine
 const dollars = (n) => "$" + n.toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ",");
 
+// full name or the three-letter short form ("Nov 3, 2026"), like Python's %B / %b
+const month = (name) => {
+  const n = name.toLowerCase();
+  return MONTHS.findIndex((full) => n === full || n === full.slice(0, 3)) + 1;
+};
+
 function isoDate(raw) {
   let m, y, mo, d;
   if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw))) [y, mo, d] = [+m[1], +m[2], +m[3]];
   else if ((m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw))) [d, mo, y] = [+m[1], +m[2], +m[3]]; // day first
-  else if ((m = /^([A-Za-z]+) (\d{1,2}), (\d{4})$/.exec(raw))) [mo, d, y] = [MONTHS.indexOf(m[1].toLowerCase()) + 1, +m[2], +m[3]];
+  else if ((m = /^([A-Za-z]+)\.? (\d{1,2}), (\d{4})$/.exec(raw))) [mo, d, y] = [month(m[1]), +m[2], +m[3]];
   else return null;
   const real = new Date(Date.UTC(y, mo - 1, d));
   if (real.getUTCMonth() !== mo - 1 || real.getUTCDate() !== d) return null; // 31/02 and the like
