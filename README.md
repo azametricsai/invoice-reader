@@ -6,7 +6,7 @@ Read supplier invoice PDFs into one clean table, and flag the ones that need a s
 
 **[See it on the sample invoices →](https://azametricsai.github.io/invoice-reader/)**
 
-![Batch of sample invoices with one flagged invoice open](docs/screenshot.png)
+![Batch of nine sample invoices, the one with a wrong labour line open](docs/screenshot.png)
 
 What it does:
 
