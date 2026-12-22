@@ -27,6 +27,8 @@ ODD = {
     "repeat.pdf": "ACME LTD\nInvoice No. B-10\nDate 2026-03-05\nPaper 4 10.00 40.00\nSubtotal 40.00\nTax 2.00\nTotal 42.00",
     "due.pdf": "Hill & Co\nInvoice # 55\nDate: 2026-12-01\nTape 2 3.50 7.00\nSub-total 7.00\nHST 13% 0.91\n"
                "TOTAL HST 0.91\nAmount Due $7.91",
+    "two_taxes.pdf": "Prairie Supply\nInvoice # P-9\nDate: 2026-12-04\nGloves 10 4.00 40.00\nSubtotal 40.00\n"
+                     "GST 5% 2.00\nPST 7% 2.80\nQST 9.975% 0.01\nTotal $44.80",
     "credit.pdf": "Beta Inc\nInvoice # C-1\nDate: Smarch 3, 2026\nSubtotal -40.00\nTax -5.20\nTotal -45.00",
 }
 

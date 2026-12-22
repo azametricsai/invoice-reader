@@ -60,3 +60,12 @@ def test_other_words_for_subtotal_and_total():
     assert (inv.subtotal, inv.tax, inv.total) == (7.00, 0.91, 7.91)
     inv = parse_text("Hill & Co\nSub total 7.00\nGST 0.35\nTotal due 7.35\nBalance due 0.00")
     assert (inv.subtotal, inv.total) == (7.00, 7.35)  # the invoice total, not what's left to pay
+
+
+def test_gst_and_pst_lines_are_added_together():
+    inv = parse_text("Prairie Supply\nInvoice # P-9\nDate: 2026-12-04\nGloves 10 4.00 40.00\n"
+                     "Subtotal 40.00\nGST 5% 2.00\nPST 7% 2.80\nTotal 44.80")
+    assert inv.tax == 4.80
+    assert check(inv) == []
+    inv = parse_text("Fleuve Ltee\nSubtotal 100.00\nGST 5% 5.00\nQST 9.975% 9.98\nTotal 114.98")
+    assert inv.tax == 14.98
