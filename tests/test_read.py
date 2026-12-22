@@ -3,7 +3,7 @@ from pathlib import Path
 
 from reportlab.pdfgen.canvas import Canvas
 
-from invoice_reader import check, read_folder, read_invoice
+from invoice_reader import check, parse_text, read_folder, read_invoice
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples" / "invoices"
 
@@ -52,3 +52,11 @@ def test_scan_and_broken_file_are_flagged_not_fatal(tmp_path):
     assert check(scan) == ["no text in the PDF, probably a scan"]
     assert check(broken) == ["could not open the PDF (damaged or password protected)"]
     assert scan.total is None and broken.supplier is None
+
+
+def test_other_words_for_subtotal_and_total():
+    inv = parse_text("Hill & Co\nInvoice # 55\nDate: 2026-12-01\nTape 2 3.50 7.00\n"
+                     "SUB-TOTAL 7.00\nHST 13% 0.91\nTotal HST 0.91\nAmount due $7.91")
+    assert (inv.subtotal, inv.tax, inv.total) == (7.00, 0.91, 7.91)
+    inv = parse_text("Hill & Co\nSub total 7.00\nGST 0.35\nTotal due 7.35\nBalance due 0.00")
+    assert (inv.subtotal, inv.total) == (7.00, 7.35)  # the invoice total, not what's left to pay

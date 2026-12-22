@@ -25,6 +25,8 @@ ODD = {
     "first.pdf": "Acme  Ltd\nInvoice No: a8\nInvoice Number: B-9\nInvoice Date: March 5, 2026\n"
                  "Paper 4 10.00 40.00\nSubtotal 40.00\nGST 2.00\nTotal 42.00",
     "repeat.pdf": "ACME LTD\nInvoice No. B-10\nDate 2026-03-05\nPaper 4 10.00 40.00\nSubtotal 40.00\nTax 2.00\nTotal 42.00",
+    "due.pdf": "Hill & Co\nInvoice # 55\nDate: 2026-12-01\nTape 2 3.50 7.00\nSub-total 7.00\nHST 13% 0.91\n"
+               "TOTAL HST 0.91\nAmount Due $7.91",
     "credit.pdf": "Beta Inc\nInvoice # C-1\nDate: Smarch 3, 2026\nSubtotal -40.00\nTax -5.20\nTotal -45.00",
 }
 

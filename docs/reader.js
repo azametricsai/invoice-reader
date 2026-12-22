@@ -11,6 +11,10 @@ const DATES = [
   /(?:Invoice\s*)?Date\s*:?\s*([A-Z][a-z]+ \d{1,2}, \d{4})/,
   /(?:Invoice\s*)?Date\s*:?\s*(\d{2}\/\d{2}\/\d{4})/,
 ];
+// "Total" alone, but not "Total tax" / "Total HST" lines
+const SUBTOTAL = "Sub[- ]?total";
+const TOTAL = "Total(?!\\s+(?:tax|HST|GST|PST))";
+const TOTAL_DUE = "(?:Amount|Balance)\\s+due";
 const LINE = new RegExp(`^(.+?)\\s+(\\d+)\\s+${MONEY}\\s+${MONEY}$`);
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
   "september", "october", "november", "december"];
@@ -32,7 +36,7 @@ function isoDate(raw) {
 }
 
 function amount(label, text) {
-  const m = new RegExp(`^${label}\\b[^\\n$\\d]*(?:\\d+%\\s*)?${MONEY}\\s*$`, "m").exec(text);
+  const m = new RegExp(`^${label}\\b[^\\n$\\d]*(?:\\d+%\\s*)?${MONEY}\\s*$`, "mi").exec(text);
   return m ? number(m[1]) : null;
 }
 
@@ -49,9 +53,10 @@ export function parseText(text, file) {
   inv.invoice_no = no ? no[1] : null;
   const date = DATES.map((p) => p.exec(text)).find(Boolean);
   inv.date = date ? isoDate(date[1]) : null;
-  inv.subtotal = amount("Subtotal", text);
+  inv.subtotal = amount(SUBTOTAL, text);
   inv.tax = amount("(?:HST|GST|PST|Tax)", text);
-  inv.total = amount("Total", text);
+  const total = amount(TOTAL, text);
+  inv.total = total != null ? total : amount(TOTAL_DUE, text);
   for (const l of lines) {
     const m = LINE.exec(l);
     if (m) inv.line_items.push({ description: m[1], qty: +m[2], price: number(m[3]), amount: number(m[4]) });

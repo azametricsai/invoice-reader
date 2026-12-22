@@ -27,6 +27,10 @@ DATE_PATTERNS = [
     r"(?:Invoice\s*)?Date\s*:?\s*(\d{2}/\d{2}/\d{4})",
 ]
 DATE_FORMATS = ["%Y-%m-%d", "%B %d, %Y", "%d/%m/%Y"]  # dd/mm: Canadian suppliers
+# "Total" alone, but not "Total tax" / "Total HST" lines
+SUBTOTAL = r"Sub[- ]?total"
+TOTAL = r"Total(?!\s+(?:tax|HST|GST|PST))"
+TOTAL_DUE = r"(?:Amount|Balance)\s+due"
 LINE = re.compile(rf"^(.+?)\s+(\d+)\s+{MONEY}\s+{MONEY}$")
 
 
@@ -64,7 +68,7 @@ def _first(patterns: list[str], text: str) -> str | None:
 
 
 def _money(label: str, text: str) -> float | None:
-    m = re.search(rf"^{label}\b[^\n$\d]*(?:\d+%\s*)?{MONEY}\s*$", text, re.M)
+    m = re.search(rf"^{label}\b[^\n$\d]*(?:\d+%\s*)?{MONEY}\s*$", text, re.M | re.I)
     return float(m.group(1).replace(",", "")) if m else None
 
 
@@ -88,9 +92,10 @@ def parse_text(text: str, file: str = "") -> Invoice:
     inv.supplier = first_lines[0]
     inv.number = _first(NUMBER_PATTERNS, text)
     inv.date = _parse_date(_first(DATE_PATTERNS, text))
-    inv.subtotal = _money("Subtotal", text)
+    inv.subtotal = _money(SUBTOTAL, text)
     inv.tax = _money(r"(?:HST|GST|PST|Tax)", text)
-    inv.total = _money("Total", text)
+    total = _money(TOTAL, text)
+    inv.total = total if total is not None else _money(TOTAL_DUE, text)
     for ln in first_lines:
         m = LINE.match(ln)
         if m:
