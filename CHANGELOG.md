@@ -10,6 +10,8 @@
 - Dates as `2026-11-03`, `November 3, 2026`, `Nov 3, 2026` / `Nov. 3, 2026`, and `06/11/2026` (day first).
 - Tax on more than one line (GST + PST, GST + QST) is added together.
 - Quantities with decimals (2.5 hours, 0.75 kg) or a thousands separator (1,200).
+- Supplier from a `Supplier:` / `From:` / `Billed from:` line, else the first line that isn't a heading such as
+  `TAX INVOICE` or `Page 1 of 2`; flagged as missing if the invoice details start before any name.
 - Scans with no text and PDFs that won't open are listed with a reason instead of stopping the run.
 
 ### Checks

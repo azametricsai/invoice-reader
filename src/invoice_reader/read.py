@@ -32,6 +32,10 @@ SUBTOTAL = r"Sub[- ]?total"
 TOTAL = r"Total(?!\s+(?:tax|HST|GST|PST|QST))"
 TAX = r"(?:HST|GST|PST|QST|Tax)"
 TOTAL_DUE = r"(?:Amount|Balance)\s+due"
+# a labelled supplier wins; otherwise the first line that isn't a heading like "TAX INVOICE" or "Page 1 of 2"
+FIELD = r"^(?:invoice\s*(?:no\.?|number|#)|(?:invoice\s*)?date|bill(?:ed)?\s+to|ship\s+to|sub[- ]?total|total)\b"
+SUPPLIER_LABEL = r"^(?:Supplier|From|Bill(?:ed)? from|Vendor)\s*:\s*(.+)$"
+HEADING = r"^(?:(?:tax|sample|commercial|proforma|original|copy)\s+)?invoice\b.*$|^page\s+\d+(?:\s+of\s+\d+)?$|^(?:original|copy|duplicate|remittance copy)$"
 QTY = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"  # 2.5 (hours, kg) or 1,200 (labels, sheets)
 LINE = re.compile(rf"^(.+?)\s+{QTY}\s+{MONEY}\s+{MONEY}$")
 
@@ -85,6 +89,19 @@ def _qty(raw: str) -> int | float:
     return int(q) if q.is_integer() else q
 
 
+def _supplier(lines: list[str]) -> str | None:
+    for ln in lines:
+        m = re.match(SUPPLIER_LABEL, ln, re.I)
+        if m:
+            return m.group(1).strip()
+    for ln in lines:
+        if re.match(FIELD, ln, re.I):
+            return None  # reached the invoice details without a name
+        if not re.match(HEADING, ln, re.I):
+            return ln
+    return None
+
+
 def _parse_date(raw: str | None) -> date | None:
     if not raw:
         return None
@@ -103,7 +120,7 @@ def parse_text(text: str, file: str = "") -> Invoice:
     if not first_lines:
         inv.problem = NO_TEXT
         return inv
-    inv.supplier = first_lines[0]
+    inv.supplier = _supplier(first_lines)
     inv.number = _first(NUMBER_PATTERNS, text)
     inv.date = _parse_date(_first(DATE_PATTERNS, text))
     inv.subtotal = _money(SUBTOTAL, text)

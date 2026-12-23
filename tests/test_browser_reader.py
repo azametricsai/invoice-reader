@@ -35,6 +35,10 @@ ODD = {
                  "Delivery 0.75 40.00 35.00\nSubtotal 158.75\nHST 20.64\nTotal 179.39",
     "big_qty.pdf": "Northbay Paper Co.\nInvoice No: NB-2001\nDate: 2026-12-10\nShipping labels 1,200 0.05 60.00\n"
                    "Copy paper 2,500 0.02 55.00\nSubtotal 115.00\nHST 14.95\nTotal 129.95",
+    "heading.pdf": "TAX INVOICE\nPage 1 of 2\nHarbour Signs Ltd\nInvoice # H-4\nDate: 2026-12-11\nSign 1 120.00 120.00\n"
+                   "Subtotal 120.00\nHST 15.60\nTotal 135.60",
+    "labelled.pdf": "HS\nBilled from: Harbour Signs Ltd\nInvoice # H-5\nDate: 2026-12-12\nSubtotal 50.00\nHST 6.50\nTotal 56.50",
+    "no_supplier.pdf": "INVOICE\nInvoice # 77\nDate: 2026-12-12\nSubtotal 50.00\nHST 6.50\nTotal 56.50",
     "credit.pdf": "Beta Inc\nInvoice # C-1\nDate: Smarch 3, 2026\nSubtotal -40.00\nTax -5.20\nTotal -45.00",
 }
 

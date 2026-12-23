@@ -18,6 +18,10 @@ const TAX = "(?:HST|GST|PST|QST|Tax)";
 const TOTAL_DUE = "(?:Amount|Balance)\\s+due";
 // 2.5 (hours, kg) or 1,200 (labels, sheets)
 const QTY = "(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)";
+// a labelled supplier wins; otherwise the first line that isn't a heading like "TAX INVOICE" or "Page 1 of 2"
+const FIELD = /^(?:invoice\s*(?:no\.?|number|#)|(?:invoice\s*)?date|bill(?:ed)?\s+to|ship\s+to|sub[- ]?total|total)\b/i;
+const SUPPLIER_LABEL = /^(?:Supplier|From|Bill(?:ed)? from|Vendor)\s*:\s*(.+)$/i;
+const HEADING = /^(?:(?:tax|sample|commercial|proforma|original|copy)\s+)?invoice\b.*$|^page\s+\d+(?:\s+of\s+\d+)?$|^(?:original|copy|duplicate|remittance copy)$/i;
 const LINE = new RegExp(`^(.+?)\\s+${QTY}\\s+${MONEY}\\s+${MONEY}$`);
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
   "september", "october", "november", "december"];
@@ -55,6 +59,18 @@ function tax(text) {
   return found.length ? cents(found.reduce((s, m) => s + number(m[1]), 0)) : null;
 }
 
+function supplier(lines) {
+  for (const l of lines) {
+    const m = SUPPLIER_LABEL.exec(l);
+    if (m) return m[1].trim();
+  }
+  for (const l of lines) {
+    if (FIELD.test(l)) return null; // reached the invoice details without a name
+    if (!HEADING.test(l)) return l;
+  }
+  return null;
+}
+
 export function blank(file, problem) {
   return { file, supplier: null, invoice_no: null, date: null, lines: 0, subtotal: null, tax: null, total: null, line_items: [], problem };
 }
@@ -63,7 +79,7 @@ export function parseText(text, file) {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (!lines.length) return blank(file, NO_TEXT);
   const inv = blank(file, null);
-  inv.supplier = lines[0];
+  inv.supplier = supplier(lines);
   const no = NUMBER.exec(text);
   inv.invoice_no = no ? no[1] : null;
   const date = DATES.map((p) => p.exec(text)).find(Boolean);
@@ -83,7 +99,7 @@ export function parseText(text, file) {
 function check(inv) {
   if (inv.problem) return [inv.problem];
   const out = [];
-  const gone = [["invoice_no", "invoice number"], ["date", "date"], ["subtotal", "subtotal"], ["tax", "tax"], ["total", "total"]]
+  const gone = [["supplier", "supplier name"], ["invoice_no", "invoice number"], ["date", "date"], ["subtotal", "subtotal"], ["tax", "tax"], ["total", "total"]]
     .filter(([k]) => inv[k] == null).map(([, label]) => label);
   if (!inv.line_items.length) gone.push("line items");
   if (gone.length) out.push("missing " + gone.join(", "));

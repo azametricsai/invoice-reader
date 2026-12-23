@@ -20,7 +20,7 @@ def test_missing_date_is_flagged():
 
 
 def test_line_maths_and_subtotal():
-    inv = Invoice(file="x.pdf", number="1", subtotal=50.0, tax=0.0, total=50.0,
+    inv = Invoice(file="x.pdf", supplier="Acme", number="1", subtotal=50.0, tax=0.0, total=50.0,
                   lines=[("Widget", 3, 10.0, 30.0), ("Bolt", 2, 5.0, 12.0)])
     reasons = check(inv)
     assert "line 'Bolt': 2 x $5.00 is $10.00, invoice says $12.00" in reasons
@@ -29,7 +29,7 @@ def test_line_maths_and_subtotal():
 
 
 def test_rounding_by_a_cent_is_fine():
-    inv = Invoice(file="x.pdf", number="1", subtotal=149.40, tax=19.42, total=168.83,
+    inv = Invoice(file="x.pdf", supplier="Acme", number="1", subtotal=149.40, tax=19.42, total=168.83,
                   lines=[("A", 1, 149.40, 149.40)])
     inv.date = date(2026, 11, 3)
     assert check(inv) == []

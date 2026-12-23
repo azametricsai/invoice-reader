@@ -16,7 +16,7 @@ What it does:
   - each line's quantity × price matches its amount, and the lines add up to the subtotal
   - subtotal plus tax equals the total (to the cent)
   - the same supplier and invoice number seen twice, or the same date and total under a new number ("possible duplicate")
-  - missing invoice number, date, totals or line items
+  - missing supplier name, invoice number, date, totals or line items
   - scans with no text in them, and PDFs that won't open, are listed as such instead of stopping the run
 - a demo page with the results for the sample batch: filter to the invoices that need review, open one to see
   its lines, the reasons and the PDF itself, download the rows as CSV, and see the totals per supplier
@@ -27,6 +27,8 @@ What it doesn't do: scans (there is no OCR, they are flagged as such), and invoi
 (Invoice No., Date, Subtotal or Sub-total, HST/GST/PST/QST/Tax, Total or Amount due). Dates like `06/11/2026`
 are read day first; `Nov 3, 2026` and `November 3, 2026` both work. When GST and PST (or QST) are on separate lines,
 the tax is the two added together. Quantities can have decimals (2.5 hours, 0.75 kg) and thousands separators (1,200 labels).
+The supplier is the first line of the invoice, skipping headings like `TAX INVOICE` or `Page 1 of 2`; a
+`Supplier:`, `From:` or `Billed from:` line wins if there is one.
 
 ## Try it
 

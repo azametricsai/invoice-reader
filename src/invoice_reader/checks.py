@@ -11,6 +11,7 @@ from .read import Invoice
 CENT = 0.01  # allow for rounding on the supplier's side
 
 REQUIRED = {
+    "supplier": "supplier name",
     "number": "invoice number",
     "date": "date",
     "subtotal": "subtotal",

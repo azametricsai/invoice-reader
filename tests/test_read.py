@@ -96,3 +96,11 @@ def test_quantity_with_thousands_separator():
                      "Copy paper 2,500.5 0.02 50.01\nTape 4 2.25 9.00\nSubtotal 119.01\nHST 15.47\nTotal 134.48")
     assert [line[1] for line in inv.lines] == [1200, 2500.5, 4]
     assert check(inv) == []
+
+
+def test_supplier_skips_headings_and_prefers_a_label():
+    assert parse_text("TAX INVOICE\nPage 1 of 1\nHarbour Signs Ltd\nInvoice # 9\nTotal 10.00").supplier == "Harbour Signs Ltd"
+    assert parse_text("ACME\nSupplier: Acme Tools Inc.\nInvoice # 9\nTotal 10.00").supplier == "Acme Tools Inc."
+    blank = parse_text("Invoice\nInvoice # 9\nDate: 2026-12-01\nTape 2 3.50 7.00\nSubtotal 7.00\nHST 0.91\nTotal 7.91")
+    assert blank.supplier is None
+    assert check(blank) == ["missing supplier name"]
