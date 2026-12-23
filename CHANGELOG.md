@@ -9,7 +9,7 @@
   Total, and Amount due or Balance due when there is no Total line. Any letter case.
 - Dates as `2026-11-03`, `November 3, 2026`, `Nov 3, 2026` / `Nov. 3, 2026`, and `06/11/2026` (day first).
 - Tax on more than one line (GST + PST, GST + QST) is added together.
-- Quantities with decimals (2.5 hours, 0.75 kg).
+- Quantities with decimals (2.5 hours, 0.75 kg) or a thousands separator (1,200).
 - Scans with no text and PDFs that won't open are listed with a reason instead of stopping the run.
 
 ### Checks

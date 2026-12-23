@@ -16,7 +16,9 @@ const SUBTOTAL = "Sub[- ]?total";
 const TOTAL = "Total(?!\\s+(?:tax|HST|GST|PST|QST))";
 const TAX = "(?:HST|GST|PST|QST|Tax)";
 const TOTAL_DUE = "(?:Amount|Balance)\\s+due";
-const LINE = new RegExp(`^(.+?)\\s+(\\d+(?:\\.\\d+)?)\\s+${MONEY}\\s+${MONEY}$`);
+// 2.5 (hours, kg) or 1,200 (labels, sheets)
+const QTY = "(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)";
+const LINE = new RegExp(`^(.+?)\\s+${QTY}\\s+${MONEY}\\s+${MONEY}$`);
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
   "september", "october", "november", "december"];
 
@@ -72,7 +74,7 @@ export function parseText(text, file) {
   inv.total = total != null ? total : amount(TOTAL_DUE, text);
   for (const l of lines) {
     const m = LINE.exec(l);
-    if (m) inv.line_items.push({ description: m[1], qty: +m[2], price: number(m[3]), amount: number(m[4]) });
+    if (m) inv.line_items.push({ description: m[1], qty: number(m[2]), price: number(m[3]), amount: number(m[4]) });
   }
   inv.lines = inv.line_items.length;
   return inv;

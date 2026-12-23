@@ -33,6 +33,8 @@ ODD = {
     "odd_month.pdf": "Hill & Co\nInvoice # 57\nDate: Sept 3, 2026\nSubtotal 7.00\nTax 0.91\nTotal 7.91",
     "hours.pdf": "Westend Repairs\nInvoice # W-31\nDate: 2026-12-09\nLabour 2.5 48.00 120.00\nCable 3 1.25 3.75\n"
                  "Delivery 0.75 40.00 35.00\nSubtotal 158.75\nHST 20.64\nTotal 179.39",
+    "big_qty.pdf": "Northbay Paper Co.\nInvoice No: NB-2001\nDate: 2026-12-10\nShipping labels 1,200 0.05 60.00\n"
+                   "Copy paper 2,500 0.02 55.00\nSubtotal 115.00\nHST 14.95\nTotal 129.95",
     "credit.pdf": "Beta Inc\nInvoice # C-1\nDate: Smarch 3, 2026\nSubtotal -40.00\nTax -5.20\nTotal -45.00",
 }
 

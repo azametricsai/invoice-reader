@@ -89,3 +89,10 @@ def test_amount_due_layout_with_hours():
     assert (inv.number, inv.date) == ("W-124", date(2026, 12, 4))
     assert (inv.subtotal, inv.tax, inv.total) == (348.75, 45.34, 394.09)
     assert inv.lines[1][1:] == (2.5, 92.0, 245.0)
+
+
+def test_quantity_with_thousands_separator():
+    inv = parse_text("Northbay Paper Co.\nInvoice No: NB-2001\nDate: 2026-12-10\nShipping labels 1,200 0.05 60.00\n"
+                     "Copy paper 2,500.5 0.02 50.01\nTape 4 2.25 9.00\nSubtotal 119.01\nHST 15.47\nTotal 134.48")
+    assert [line[1] for line in inv.lines] == [1200, 2500.5, 4]
+    assert check(inv) == []

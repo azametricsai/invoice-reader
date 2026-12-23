@@ -32,7 +32,8 @@ SUBTOTAL = r"Sub[- ]?total"
 TOTAL = r"Total(?!\s+(?:tax|HST|GST|PST|QST))"
 TAX = r"(?:HST|GST|PST|QST|Tax)"
 TOTAL_DUE = r"(?:Amount|Balance)\s+due"
-LINE = re.compile(rf"^(.+?)\s+(\d+(?:\.\d+)?)\s+{MONEY}\s+{MONEY}$")  # qty can be 2.5 (hours, kg)
+QTY = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"  # 2.5 (hours, kg) or 1,200 (labels, sheets)
+LINE = re.compile(rf"^(.+?)\s+{QTY}\s+{MONEY}\s+{MONEY}$")
 
 
 @dataclass
@@ -80,7 +81,7 @@ def _tax(text: str) -> float | None:
 
 
 def _qty(raw: str) -> int | float:
-    q = float(raw)
+    q = float(raw.replace(",", ""))
     return int(q) if q.is_integer() else q
 
 
