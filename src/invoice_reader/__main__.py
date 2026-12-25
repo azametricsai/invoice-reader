@@ -27,6 +27,12 @@ def main(argv: list[str]) -> int:
         print("usage: python -m invoice_reader <folder of PDFs> <output.csv>")
         return 2
     folder, out = Path(argv[0]), Path(argv[1])
+    if not folder.is_dir():
+        print(f"no such folder: {folder}")
+        return 1
+    if not any(p.suffix.lower() == ".pdf" for p in folder.iterdir()):
+        print(f"no PDF files in {folder}")
+        return 1
     invoices = read_folder(folder)
     found = check_all(invoices)
     rows = []
@@ -36,10 +42,16 @@ def main(argv: list[str]) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     _write(out, rows)
     summary_path = out.with_name(out.stem + "_by_supplier.csv")
-    _write(summary_path, by_supplier(invoices, found))
-    flagged = sum(r["status"] != "ok" for r in rows)
-    print(f"{len(rows)} invoices -> {out} ({flagged} need review)")
+    totals = by_supplier(invoices, found)
+    _write(summary_path, totals)
+    flagged = [r for r in rows if r["status"] != "ok"]
+    print(f"{len(rows)} invoices -> {out} ({len(flagged)} need review)")
     print(f"supplier totals -> {summary_path}")
+    ok = sum(t["ok_to_pay"] for t in totals)
+    held = sum(t["on_hold"] for t in totals)
+    print(f"ok to pay ${ok:,.2f}, on hold ${held:,.2f}")
+    for r in flagged:
+        print(f"  {r['file']}: {r['reasons']}")
     return 0
 
 

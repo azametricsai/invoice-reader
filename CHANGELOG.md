@@ -23,6 +23,8 @@
 
 ### Output
 - `python -m invoice_reader <folder> <out.csv>`: one row per invoice plus `<out>_by_supplier.csv`.
+- After a run it prints the amount ok to pay and on hold, and each invoice to check with its reason; a wrong
+  folder or one with no PDFs gives a one-line message.
 - Text that starts with `=`, `+`, `-` or `@` is made safe for spreadsheets.
 
 ### Demo page

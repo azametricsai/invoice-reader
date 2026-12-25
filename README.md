@@ -45,7 +45,20 @@ On the sample folder:
 ```
 9 invoices -> out/invoices.csv (4 need review)
 supplier totals -> out/invoices_by_supplier.csv
+ok to pay $2,114.92, on hold $1,371.11
+  lakeshore_2230.pdf: subtotal + tax is $723.20, total says $735.20 (+$12.00)
+  mapleridge_A-402.pdf: missing date
+  northbay_1057_copy.pdf: same invoice number as northbay_1057.pdf
+  westend_W-124.pdf: line 'Labour, hours': 2.5 x $92.00 is $230.00, invoice says $245.00
 ```
+
+On your own invoices, point it at the folder they are saved in (it reads every `.pdf` in it, not subfolders):
+
+```
+PYTHONPATH=src python -m invoice_reader "C:/Users/me/Documents/Invoices/December" out/december.csv
+```
+
+A wrong folder or a folder with no PDFs stops with a one-line message and writes nothing.
 
 | file | status | reasons |
 |---|---|---|
