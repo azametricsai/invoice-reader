@@ -3,6 +3,7 @@
 Also writes <output>_by_supplier.csv next to it."""
 import csv
 import sys
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from .checks import check_all
@@ -22,9 +23,28 @@ def _write(path: Path, rows: list[dict]) -> None:
         w.writerows({k: _plain(v) for k, v in r.items()} for r in rows)
 
 
+USAGE = """usage: python -m invoice_reader <folder of PDFs> <output.csv>
+
+Reads every PDF in the folder, checks each invoice and writes one row per invoice to
+<output.csv>, plus <output>_by_supplier.csv with what is ok to pay and what is on hold."""
+
+
+def _version() -> str:
+    try:
+        return version("invoice-reader")
+    except PackageNotFoundError:
+        return "unknown (not installed)"
+
+
 def main(argv: list[str]) -> int:
+    if argv and argv[0] in ("-h", "--help"):
+        print(USAGE)
+        return 0
+    if argv and argv[0] == "--version":
+        print(f"invoice-reader {_version()}")
+        return 0
     if len(argv) != 2:
-        print("usage: python -m invoice_reader <folder of PDFs> <output.csv>")
+        print(USAGE.splitlines()[0])
         return 2
     folder, out = Path(argv[0]), Path(argv[1])
     if not folder.is_dir():

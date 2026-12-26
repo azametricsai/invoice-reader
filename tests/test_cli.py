@@ -23,3 +23,12 @@ def test_folder_without_pdfs(tmp_path, capsys):
     (tmp_path / "notes.txt").write_text("not an invoice")
     assert main([str(tmp_path), str(tmp_path / "out.csv")]) == 1
     assert "no PDF files" in capsys.readouterr().out
+
+
+def test_help_and_version(capsys):
+    assert main(["--help"]) == 0
+    assert "_by_supplier.csv" in capsys.readouterr().out
+    assert main(["--version"]) == 0
+    assert capsys.readouterr().out.startswith("invoice-reader ")
+    assert main([]) == 2
+    assert capsys.readouterr().out.startswith("usage:")
