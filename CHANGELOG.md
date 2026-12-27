@@ -29,7 +29,8 @@
 
 ### Demo page
 - Results for the sample batch: tiles, filter by status, an invoice opens to its lines, reasons and PDF, supplier
-  totals, CSV of the rows shown. Light and dark, keyboard and phone friendly.
+  totals, CSV of the rows shown. Light and dark, keyboard and phone friendly; on a phone invoices and supplier
+  totals turn into cards, with amounts on hold picked out.
 - Your own PDFs read in the browser (pdf.js), never uploaded, with the same rules as the Python side; the tests run
   both and compare.
 - Published to GitHub Pages on every push to `main`.

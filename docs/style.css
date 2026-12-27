@@ -126,4 +126,15 @@ tr.detail > td { white-space: normal; background: var(--sel); padding: 4px 12px 
   .inv tr.detail { border-bottom: 1px solid var(--line); }
   .inv tr.detail > td { border: 0; }
   .detail .lines { max-width: none; }
+
+  /* supplier totals as one card per supplier: name on top, the four figures in two columns */
+  .sup, .sup > tbody, .sup > tbody > tr, .sup > tbody > tr > td { display: block; }
+  .sup > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sup tr { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px 16px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .sup tr:last-child { border-bottom: 0; }
+  .sup td { border: 0; padding: 0; text-align: left; white-space: normal; }
+  .sup td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .sup td[data-h] { display: flex !important; justify-content: space-between; gap: 8px; }
+  .sup td[data-h]::before { content: attr(data-h); color: var(--muted); font-size: .9rem; font-weight: 400; font-variant-numeric: normal; }
+  .sup td.held { color: var(--warn); font-weight: 600; }
 }

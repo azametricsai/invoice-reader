@@ -104,9 +104,12 @@
     var tb = $("suppliers");
     tb.textContent = "";
     report.suppliers.forEach(function (s) {
-      tb.appendChild(el("tr", {}, [el("td", { text: s.supplier }), el("td", { cls: "num", text: String(s.invoices) }),
-        el("td", { cls: "num", text: fmt(s.ok_to_pay) }), el("td", { cls: "num", text: fmt(s.on_hold) }),
-        el("td", { cls: "num", text: fmt(s.tax) })]));
+      // data-h is the column name, shown beside each value when the table becomes cards on a phone
+      tb.appendChild(el("tr", {}, [el("td", { text: s.supplier }),
+        el("td", { cls: "num", text: String(s.invoices), "data-h": "Invoices" }),
+        el("td", { cls: "num", text: fmt(s.ok_to_pay), "data-h": "Ok to pay" }),
+        el("td", { cls: "num" + (s.on_hold ? " held" : ""), text: fmt(s.on_hold), "data-h": "On hold" }),
+        el("td", { cls: "num", text: fmt(s.tax), "data-h": "Tax (ok)" })]));
     });
   }
 
