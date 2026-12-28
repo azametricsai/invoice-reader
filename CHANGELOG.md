@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (planned as 1.0.0)
+## 1.0.0 (2026-12-28)
 
 ### Reading
 - Invoice number, supplier, date, line items, subtotal, tax and total from PDFs in different layouts, found by label,

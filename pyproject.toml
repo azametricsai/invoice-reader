@@ -1,6 +1,6 @@
 [project]
 name = "invoice-reader"
-version = "0.1.0"
+version = "1.0.0"
 description = "Read supplier invoice PDFs into one clean table, with checks"
 requires-python = ">=3.10"
 dependencies = ["pdfplumber>=0.11"]
